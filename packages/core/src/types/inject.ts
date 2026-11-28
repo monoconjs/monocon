@@ -12,7 +12,7 @@ export interface InjectRegistry {
 export type InjectContext<Injects> = Simplify<
   UnionToIntersection<
     {
-      [Key in keyof Injects]: ProvidedBy<ResolveProvide<Injects[Key]>>
+      [Key in keyof Injects]: ProvidedBy<ResolveProvide<Injects[Key]>, Extract<Key, string>>
     }[keyof Injects]
   >
 >

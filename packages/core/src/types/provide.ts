@@ -8,9 +8,7 @@ export interface ProvideHooks<
   Provided extends object = {},
 > {
   readonly schema?: Options
-  readonly beforeHandle?: (
-    ctx: ProvideContext<Options, Provided>,
-  ) => MaybePromise<object | Response | void>
+  readonly beforeHandle?: (ctx: ProvideContext<Options, Provided>) => MaybePromise<unknown>
   readonly afterHandle?: (
     ctx: ProvideContext<Options, Provided>,
     result: ResponseOutput<Options> | Response,
@@ -47,8 +45,10 @@ export type SchemaOptionsOf<Provide> =
     ? Options
     : {}
 
-export type ProvidedBy<Provide> = Provide extends { beforeHandle?: infer Hook }
+export type ProvidedBy<Provide, Name extends string = never> = Provide extends {
+  beforeHandle?: infer Hook
+}
   ? Hook extends (...args: any[]) => any
-    ? ProvidedOfHook<Hook>
+    ? ProvidedOfHook<Hook, Name>
     : {}
   : {}

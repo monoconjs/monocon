@@ -56,6 +56,9 @@ export function createApp(options: AppOptions = {}): App {
             return
           }
           if (isRecord(value)) Object.assign(runtimeContext, value)
+          else if (value !== undefined && value !== null) {
+            runtimeContext[`${item.name}_result`] = value
+          }
         })
 
         if (earlyResponse !== undefined) result = earlyResponse
