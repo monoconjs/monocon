@@ -102,9 +102,10 @@ function resolveHooks(
   const result: PreparedHook[] = []
 
   for (const [name, provider] of Object.entries(injects)) {
-    if (name === '__global' || provider === undefined || options[name] === false) continue
+    const option = options[name]
+    if (name === '__global' || provider === undefined || option === false) continue
 
-    const hooks = typeof provider === 'function' ? provider() : provider
+    const hooks = typeof provider === 'function' ? provider(option) : provider
     if (isRecord(hooks)) result.push({ name, hooks })
   }
 

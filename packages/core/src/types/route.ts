@@ -19,8 +19,14 @@ declare global {
   interface RouteRecords {}
 }
 
+type InjectOption<Provider> = Provider extends (...args: infer Args) => unknown
+  ? Args extends []
+    ? boolean
+    : Args[0] | false
+  : boolean
+
 export type InjectOptions<Injects> = {
-  [Key in keyof Injects]?: boolean
+  [Key in keyof Injects]?: InjectOption<Injects[Key]>
 }
 
 export type RouteOptions<Injects = {}> = SchemaOptions &
