@@ -198,6 +198,26 @@ describe('core types', () => {
     }>()
   })
 
+  it('names non-object hook results after the inject', () => {
+    const text = provide({ beforeHandle: () => 'Hello' })
+    const count = provide({ beforeHandle: () => 42 })
+    const getWithResults = undefined as unknown as RouteBuilder<
+      {},
+      { text: typeof text; count: typeof count }
+    >
+
+    expectTypeOf<InjectContext<{ text: typeof text; count: typeof count }>>().toEqualTypeOf<{
+      text_result: string
+      count_result: number
+    }>()
+
+    getWithResults('/results', (ctx) => {
+      expectTypeOf(ctx.text_result).toEqualTypeOf<string>()
+      expectTypeOf(ctx.count_result).toEqualTypeOf<number>()
+      return { ok: true }
+    })
+  })
+
   it('infers route context and path', () => {
     const route = get(
       '/users/:id',

@@ -10,17 +10,27 @@ export type UnionToIntersection<Union> = (
   ? Result
   : never
 
-export type ProvidedOfHook<Fn> = Fn extends (...args: any[]) => infer Result
+export type ProvidedOfHook<Fn, Name extends string = never> = Fn extends (
+  ...args: any[]
+) => infer Result
   ? Exclude<Awaited<Result>, Response | void | null | undefined> extends infer Provided
     ? [Provided] extends [never]
       ? {}
-      : Provided extends object
-        ? [keyof Provided] extends [never]
-          ? {}
-          : Provided
-        : {}
+      : [Provided] extends [object]
+        ? Provided extends readonly unknown[] | ((...args: any[]) => any)
+          ? NamedResult<Name, Provided>
+          : Provided extends object
+            ? [keyof Provided] extends [never]
+              ? {}
+              : Provided
+            : {}
+        : NamedResult<Name, Provided>
     : {}
   : {}
+
+type NamedResult<Name extends string, Value> = [Name] extends [never]
+  ? {}
+  : { [Key in `${Name}_result`]: Value }
 
 export type HasRequiredKey<T> = keyof T extends never
   ? false

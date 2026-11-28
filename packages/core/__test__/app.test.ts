@@ -28,4 +28,22 @@ describe('provider factories', () => {
     expect(await response.json()).toEqual({ ok: true })
     expect(received).toEqual(['read'])
   })
+
+  it('exposes non-object hook results under a named key', async () => {
+    const text = provide({ beforeHandle: () => 'Hello' })
+    const route: RegisteredRoute = {
+      method: 'GET',
+      path: '/text',
+      handler: (ctx) => ({ value: (ctx as { text_result?: unknown }).text_result }),
+      options: {},
+      injects: { text },
+      meta: {},
+    }
+
+    const response = await createApp({ routes: [route] }).fetch(
+      new Request('http://localhost/text'),
+    )
+
+    expect(await response.json()).toEqual({ value: 'Hello' })
+  })
 })
