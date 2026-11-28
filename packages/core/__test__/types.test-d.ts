@@ -181,6 +181,23 @@ describe('core types', () => {
     inject({ invalid: 1 })
   })
 
+  it('infers hook context for providers defined inline in a registry', () => {
+    const registry = inject({
+      __global: true,
+      auth: provide(() => ({
+        beforeHandle: (ctx) => {
+          expectTypeOf(ctx).not.toBeAny()
+          expectTypeOf(ctx.req).toEqualTypeOf<Request>()
+          return { user: 'admin' }
+        },
+      })),
+    })
+
+    expectTypeOf<InjectContext<Omit<typeof registry, '__global'>>>().toEqualTypeOf<{
+      user: string
+    }>()
+  })
+
   it('infers route context and path', () => {
     const route = get(
       '/users/:id',
