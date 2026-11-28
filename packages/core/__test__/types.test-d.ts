@@ -253,4 +253,33 @@ describe('core types', () => {
       { auth: false },
     )
   })
+
+  it('enables parameterized providers with their argument', () => {
+    const permission = provide((allowed: string[]) => ({
+      beforeHandle: () => ({ allowed }),
+    }))
+
+    const securedGet = undefined as unknown as RouteBuilder<{}, { permission: typeof permission }>
+
+    securedGet(
+      '/allowed',
+      (ctx) => {
+        expectTypeOf(ctx.allowed).toEqualTypeOf<string[]>()
+        return { ok: true }
+      },
+      { permission: ['read'] },
+    )
+
+    securedGet(
+      '/denied',
+      (ctx) => {
+        expectTypeOf(ctx).not.toHaveProperty('allowed')
+        return { ok: true }
+      },
+      { permission: false },
+    )
+
+    // @ts-expect-error parameterized providers expect their argument or false
+    securedGet('/invalid', () => ({ ok: true }), { permission: true })
+  })
 })
